@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b3f09a85-32e1-4c6e-8e54-52a129d3cfa1",
     "name": "Kampüs API",
-    "description": "Kampüs Etkinlikleri REST API Postman Koleksiyonu - Sprint 7",
+    "description": "Kampüs Etkinlikleri REST API Postman Koleksiyonu - Sprint 8",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -50,7 +50,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events/event-2",
+          "raw": "http://localhost:3000/events/6afd5513a9daf5c0b3241bb2",
           "protocol": "http",
           "host": [
             "localhost"
@@ -58,7 +58,7 @@
           "port": "3000",
           "path": [
             "events",
-            "event-2"
+            "6afd5513a9daf5c0b3241bb2"
           ]
         }
       },
@@ -70,7 +70,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:3000/events/yok",
+          "raw": "http://localhost:3000/events/111111",
           "protocol": "http",
           "host": [
             "localhost"
@@ -78,7 +78,7 @@
           "port": "3000",
           "path": [
             "events",
-            "yok"
+            "111111"
           ]
         }
       },
