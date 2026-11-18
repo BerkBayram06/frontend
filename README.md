@@ -152,3 +152,44 @@ npm run dev
 
 Sunucu varsayılan olarak `http://localhost:3000` adresinde çalışmaya başlar.
 
+---
+
+# Kampüs Etkinlikleri — Sprint 8 (MongoDB Atlas + Mongoose Kalıcı Veri)
+
+Web Teknolojileri ve Programlama Dersi — **Sprint 8** Teslim Projesi.
+
+Bu sprintte sunucu kapanınca kaybolan bellek içi (in-memory) veri yapısı terk edilmiş; etkinlik verileri **MongoDB Atlas** bulut veritabanında kalıcı hale getirilmiştir.
+
+## Öğrenci Bilgileri
+- **Ad Soyad:** Hamza Berk Bayram
+- **Öğrenci Numarası:** 2311012828
+
+## Sprint 8 Mimarisi ve Temel Yenilikler
+
+```text
+frontend/  → React + Vite · Dokunulmadı / Değişmedi (Sprint 11'de bağlanacak)
+backend/   → Node + Express + Mongoose + MongoDB Atlas · http://localhost:3000
+```
+
+1. **MongoDB Atlas Bağlantısı (`src/config/database.js`):** `MONGODB_URI` ortam değişkeni üzerinden Atlas bulut kümesine güvenli bağlantı. Sunucu ancak veritabanı bağlantısı kurulduktan sonra dinlemeye başlar.
+2. **Mongoose Şeması ve Modeli (`src/models/event-model.js`):** `title` (required, trim, 3-100 karakter), `category` (enum: Seminer, Atölye, Söyleşi, Yarışma), `capacity` (min: 0), `date` (required), `timestamps` (createdAt, updatedAt) kuralları.
+3. **Tohumlama (Seed) Betiği (`npm run seed`):** `src/seed.js` ve `src/data/seed-events.js` ile veritabanını temizleyip 6 adet özgün kampüs etkinliğini yükler.
+4. **MongoDB Destekli Controller (`src/controllers/event-controller.js`):**
+   - `GET /events`: Veritabanından tarihe göre sıralı listeleme (kategori filtresi destekler).
+   - `GET /events/:id`: `isValidObjectId` kontrolü ile geçerli olmayan veya bulunamayan id'lerde 404 döner (CastError/500 engellendi).
+   - `POST /events`: Şema seviyesinde doğrulama ile 201 Created döner; eksik veya geçersiz veride 400 Bad Request döner.
+5. **Merkezi Hata Yakalama Middleware'i (`src/app.js`):** Beklenmeyen hatalarda istemciye standart `500 Server error` döner; sunucu çökmez ve `/health` çalışmaya devam eder.
+6. **Kalıcılık (Persistence):** Sunucu durdurulup yeniden başlatılsa dahi eklenen tüm etkinlikler MongoDB Atlas üzerinde korunur.
+
+### Backend Kurulum ve Çalıştırma
+
+```bash
+cd backend
+npm install
+npm run seed   # 6 adet başlangıç etkinliğini MongoDB'ye yükler
+npm run dev    # Geliştirme sunucusunu başlatır (http://localhost:3000)
+```
+
+Detaylı REST sözleşmesi, şema kuralları ve Postman test koleksiyonu için [backend/README.md](backend/README.md) dosyasını inceleyebilirsiniz.
+
+
