@@ -35,23 +35,13 @@ export async function getEventById(req, res, next) {
 // POST /events
 export async function createEvent(req, res, next) {
   try {
-    const { title, category, capacity, date, time, location, description } = req.body ?? {};
-    if (!title || !category || !date) {
-      return res.status(400).json({
-        error: { message: "title, category and date are required" },
-      });
-    }
-    const event = await Event.create({
-      title,
-      category,
-      capacity: Number(capacity) || 0,
-      date,
-      time: time ?? "",
-      location: location ?? "",
-      description: description ?? "",
-    });
+    const event = await Event.create(req.body ?? {});
     res.status(201).json(event);
   } catch (err) {
+    if (err.name === "ValidationError") {
+      return res.status(400)
+        .json({ error: { message: err.message } });
+    }
     next(err);
   }
 }
