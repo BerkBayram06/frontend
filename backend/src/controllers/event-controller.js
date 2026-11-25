@@ -1,6 +1,7 @@
-// Etkinlik denetleyicisi: CRUD işlemleri, arama/filtreleme, MongoDB sorguları ve veri doğrulama mantığı.
+// Etkinlik denetleyicisi: CRUD işlemleri, yaklaşan etkinlikler, arama/filtreleme ve veri doğrulama mantığı.
 import mongoose from "mongoose";
 import { Event } from "../models/event-model.js";
+import { todayStart } from "../utils/date.js";
 
 // Ortak 404 yanıt fonksiyonu
 function notFound(res) {
@@ -21,6 +22,18 @@ export async function getEvents(req, res, next) {
       filter.title = { $regex: guvenli, $options: "i" };
     }
     const events = await Event.find(filter).sort({ date: 1 });
+    res.json(events);
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /events/upcoming (bugün ve gelecekteki etkinlikler, tarihe ve saate göre artan sıralı)
+export async function getUpcomingEvents(req, res, next) {
+  try {
+    const events = await Event
+      .find({ date: { $gte: todayStart() } })
+      .sort({ date: 1, time: 1 });
     res.json(events);
   } catch (err) {
     next(err);
