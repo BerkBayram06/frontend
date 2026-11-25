@@ -1,4 +1,4 @@
-// Etkinlik denetleyicisi: CRUD işlemleri, MongoDB sorguları ve veri doğrulama mantığı.
+// Etkinlik denetleyicisi: CRUD işlemleri, arama/filtreleme, MongoDB sorguları ve veri doğrulama mantığı.
 import mongoose from "mongoose";
 import { Event } from "../models/event-model.js";
 
@@ -9,11 +9,17 @@ function notFound(res) {
 
 const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
 
-// GET /events (?category=... isteğe bağlı)
+// GET /events (kategori ve metin araması filtreli, tarihe göre sıralı liste)
 export async function getEvents(req, res, next) {
   try {
-    const filter = req.query.category
-      ? { category: req.query.category } : {};
+    const { category, search } = req.query;
+    const filter = {};
+    if (typeof category === "string" && category) filter.category = category;
+    if (typeof search === "string" && search) {
+      // ( * ? gibi işaretler aramayı bozmasın
+      const guvenli = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.title = { $regex: guvenli, $options: "i" };
+    }
     const events = await Event.find(filter).sort({ date: 1 });
     res.json(events);
   } catch (err) {
