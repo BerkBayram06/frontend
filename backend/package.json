@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "1.0.0",
-  "description": "Kampüs Etkinlikleri Node + Express REST API (Sprint 8)",
+  "description": "Kampüs Etkinlikleri Node + Express REST API (Sprint 9)",
   "main": "src/server.js",
   "type": "module",
   "scripts": {
