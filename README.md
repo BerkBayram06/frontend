@@ -192,4 +192,53 @@ npm run dev    # Geliştirme sunucusunu başlatır (http://localhost:3000)
 
 Detaylı REST sözleşmesi, şema kuralları ve Postman test koleksiyonu için [backend/README.md](backend/README.md) dosyasını inceleyebilirsiniz.
 
+---
+
+# Kampüs Etkinlikleri — Sprint 9 (CRUD Tamamlama, Filtreleme, /upcoming ve GG-AA-YYYY Tarih)
+
+Web Teknolojileri ve Programlama Dersi — **Sprint 9** Teslim Projesi.
+
+Bu sprintte mevcut Sprint 8 MongoDB backend altyapısı üzerine tam CRUD desteği (PATCH ve DELETE), dinamik arama ve kategori filtreleme, yaklaşan etkinliklerin ayrı listelenmesi (`/upcoming`) ve "GG-AA-YYYY" standart tarih yönetimi eklenmiştir.
+
+## Öğrenci Bilgileri
+- **Ad Soyad:** Hamza Berk Bayram
+- **Öğrenci Numarası:** 2311012828
+- **GitHub Repository:** [https://github.com/BerkBayram06/frontend](https://github.com/BerkBayram06/frontend)
+
+## Sprint 9 Temel Yenilikleri
+
+1. **GG-AA-YYYY Tarih Formatı ve Çift Yönlü Dönüşüm (`src/utils/date.js`):**
+   - API seviyesinde `"GG-AA-YYYY"` biçimi (örn. `"15-10-2026"`) kullanılır.
+   - Veritabanı seviyesinde gerçek `Date` nesnesi saklanır (`setter: parseDate`, `getter: formatDate`). Bu sayede tarih sıralamaları ve `$gte` karşılaştırmaları alfabetik değil kronolojik yapılır.
+   - Yanlış tarih biçimleri veya geçersiz günler (örn. `"31-02-2026"`) `400 Bad Request` ile reddedilir.
+2. **Kısmi Güncelleme (`PATCH /events/:id`):**
+   - Yalnızca istek gövdesinde gönderilen alanlar güncellenir.
+   - `runValidators: true` ile şema kuralları (enum, min/max, trim) işletilir.
+   - Boş gövde (`{}`) veya korunan alanların (`_id`, `createdAt`, `updatedAt`, `__v`) değiştirilmeye çalışılması durumunda `400 Bad Request` döner.
+   - Bulunamayan veya geçersiz ID için `404 Not Found` döner.
+3. **Güvenli Silme (`DELETE /events/:id`):**
+   - Belirtilen ID'ye sahip etkinlik başarıyla silindiğinde gövdesiz `204 No Content` döner (`res.status(204).end()`).
+   - Olmayan veya önceden silinmiş bir ID tekrar silinmek istendiğinde `404 Not Found` döner.
+4. **Dinamik Arama ve Kategori Filtresi (`GET /events`):**
+   - `?category=...`: Belirli kategorideki etkinlikleri filtreler.
+   - `?search=...`: Başlık (`title`) alanında büyük/küçük harf duyarsız (`$options: "i"`) arama yapar. Regex özel karakterleri (`(`, `*`, `?` vb.) otomatik kaçırılarak sunucu hatası (500) engellenir.
+   - İki filtre birlikte veya ayrı ayrı kullanılabilir.
+5. **Yaklaşan Etkinlikler Uç Noktası (`GET /events/upcoming`):**
+   - Bugün ve sonrasındaki etkinlikleri kronolojik sırayla (`date: 1, time: 1`) listeler.
+   - Express route önceliği gereği, `/:id` parametreli sabit yoldan önce tanımlanarak `upcoming` kelimesinin bir ID olarak algılanması ve 404 dönmesi engellenmiştir.
+6. **Tohumlama (Seed) Verisinde Geçmiş Tarih:**
+   - 6 başlangıç etkinliğinden 2'si bugünden önceki tarihlerle tohumlanır; böylece `/upcoming` uç noktasının geçmiş etkinlikleri filtrelediği doğrulanabilir.
+
+### Backend Kurulum ve Çalıştırma
+
+```bash
+cd backend
+npm install
+npm run seed   # 6 adet başlangıç etkinliğini MongoDB Atlas'a yükler
+npm run dev    # Geliştirme sunucusunu başlatır (http://localhost:3000)
+```
+
+Detaylı REST sözleşmesi, şema kuralları ve test sonuçları için [backend/README.md](backend/README.md) dosyasını inceleyebilirsiniz.
+
+
 
