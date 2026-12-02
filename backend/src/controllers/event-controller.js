@@ -8,6 +8,24 @@ function notFound(res) {
   return res.status(404).json({ error: { message: "Event not found" } });
 }
 
+// Etkinliği bulup sahipliği doğrular; bulunamazsa 404, sahibi farklıysa 403 yanıtı gönderir.
+async function findOwnedEvent(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    notFound(res);
+    return null;
+  }
+  const event = await Event.findById(req.params.id);
+  if (!event) {
+    notFound(res);
+    return null;
+  }
+  if (String(event.owner) !== String(req.user.id)) {
+    res.status(403).json({ error: { message: "Forbidden" } });
+    return null;
+  }
+  return event;
+}
+
 const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v", "owner"];
 
 // GET /events (kategori ve metin araması filtreli, tarihe göre sıralı liste)
@@ -70,10 +88,12 @@ export async function createEvent(req, res, next) {
   }
 }
 
-// PATCH /events/:id (kısmi güncelleme)
+// PATCH /events/:id (sahiplik kontrolü + kısmi güncelleme)
 export async function updateEvent(req, res, next) {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
+    const existing = await findOwnedEvent(req, res);
+    if (!existing) return;
+
     const body = req.body ?? {};
     if (Object.keys(body).length === 0) {
       return res.status(400).json({ error: { message: "Body is empty" } });
@@ -98,12 +118,13 @@ export async function updateEvent(req, res, next) {
   }
 }
 
-// DELETE /events/:id (silme, 204 gövdesiz yanıt)
+// DELETE /events/:id (sahiplik kontrolü + silme, 204 gövdesiz yanıt)
 export async function deleteEvent(req, res, next) {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) return notFound(res);
-    const event = await Event.findByIdAndDelete(req.params.id);
-    if (!event) return notFound(res); // ikinci silme de buraya
+    const existing = await findOwnedEvent(req, res);
+    if (!existing) return;
+
+    await Event.findByIdAndDelete(req.params.id);
     res.status(204).end();
   } catch (err) {
     next(err);
