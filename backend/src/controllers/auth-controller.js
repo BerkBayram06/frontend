@@ -1,6 +1,7 @@
 // Kimlik doğrulama denetleyicisi: Kullanıcı kayıt (register), giriş (login) ve oturum bilgisi (me) işlemlerini yönetir.
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import { User } from "../models/user-model.js";
 
 const INVALID_CREDENTIALS_MESSAGE = "Invalid email or password";
@@ -95,6 +96,28 @@ export async function login(req, res, next) {
     );
 
     res.status(200).json({ token, user });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /auth/me
+export async function me(req, res, next) {
+  try {
+    if (!mongoose.isValidObjectId(req.user?.id)) {
+      return res
+        .status(401)
+        .json({ error: { message: "Authentication required" } });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res
+        .status(401)
+        .json({ error: { message: "Authentication required" } });
+    }
+
+    res.status(200).json(user);
   } catch (err) {
     next(err);
   }
