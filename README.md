@@ -240,5 +240,49 @@ npm run dev    # Geliştirme sunucusunu başlatır (http://localhost:3000)
 
 Detaylı REST sözleşmesi, şema kuralları ve test sonuçları için [backend/README.md](backend/README.md) dosyasını inceleyebilirsiniz.
 
+---
+
+# Kampüs Etkinlikleri — Sprint 10 (Kimlik Doğrulama, JWT ve Etkinlik Sahipliği)
+
+Web Teknolojileri ve Programlama Dersi — **Sprint 10** Teslim Projesi.
+
+Bu sprintte mevcut Sprint 9 MongoDB/Express backend altyapısı korunarak üzerine `bcryptjs` ile parola özetleme (hash), `jsonwebtoken` (JWT) ile kimlik doğrulama, korumalı yazma uç noktaları ve etkinlik sahipliği (`owner`) denetimi eklenmiştir. Frontend dosyalarına dokunulmamıştır.
+
+## Öğrenci Bilgileri
+- **Ad Soyad:** Hamza Berk Bayram
+- **Öğrenci Numarası:** 2311012828
+- **GitHub Repository:** [https://github.com/BerkBayram06/frontend](https://github.com/BerkBayram06/frontend)
+
+## Sprint 10 Temel Yenilikleri
+
+1. **Kullanıcı Modeli (`src/models/user-model.js`):**
+   - `name`, `email` (`unique`, `lowercase`, `trim`) ve `passwordHash` alanları tanımlanmıştır.
+   - `toJSON` dönüşümü ile `passwordHash` ve `__v` alanları tüm API yanıtlarından otomatik olarak gizlenir.
+2. **Kayıt, Giriş ve Oturum Bilgisi (`POST /auth/register`, `POST /auth/login`, `GET /auth/me`):**
+   - `POST /auth/register`: Alan ve parola uzunluğu (en az 6 karakter) doğrulamalarıyla (eksik/geçersizde `400`, tekrarlı e-postada `409`), parolayı `bcryptjs` ile hash'leyerek `201 Created` döner.
+   - `POST /auth/login`: E-posta/parola doğrulaması sonrasında `process.env.JWT_SECRET` ve `process.env.JWT_EXPIRES_IN` ile imzalanmış `{ token, user }` yanıtı (`200 OK`) üretir. Hatalı e-posta ve hatalı parola durumlarında aynı `401` mesajı döndürülür.
+   - `GET /auth/me`: `Authorization: Bearer <token>` doğrulamasıyla token sahibini (`200 OK`) döndürür.
+3. **JWT Doğrulama Middleware'i (`src/middleware/auth.js`) ve Zorunlu Ortam Değişkenleri (`src/server.js`):**
+   - Kod içinde yedek secret bulundurulmaz; `JWT_SECRET` veya `JWT_EXPIRES_IN` tanımlı değilse sunucu `process.exit(1)` ile durur.
+   - Eksik, bozuk, farklı anahtarla imzalanmış veya süresi dolmuş token'larda `401 Unauthorized` döner.
+4. **Korumalı Yazma Rotaları ve Etkinlik Sahipliği (`owner`):**
+   - `GET /events`, `GET /events/upcoming` ve `GET /events/:id` herkes için token istemeden çalışmaya devam eder.
+   - `POST /events`, `PATCH /events/:id` ve `DELETE /events/:id` rotaları token gerektirir (token yoksa `401`).
+   - Etkinlik oluştururken `owner` değeri istek gövdesinden değil doğrulanmış token'dan (`req.user.id`) atanır; `PATCH` ile `owner` değiştirilemez (`400`).
+   - Başka bir kullanıcının etkinliğini güncellemeye veya silmeye çalışan kullanıcı `403 Forbidden` alır; olmayan/geçersiz ID'ler `404 Not Found` dönmeye devam eder.
+5. **Güncellenmiş Tohumlama (`src/seed.js`):**
+   - `npm run seed` kullanıcıları ve etkinlikleri temizleyerek rastgele hash'li parolaya sahip bir tohum kullanıcısı ve bu kullanıcıya bağlı 6 özgün etkinliği (2 geçmiş, 4 gelecek tarihli) ekler.
+
+### Backend Kurulum ve Çalıştırma
+
+```bash
+cd backend
+npm install
+npm run seed   # 1 tohum kullanıcısı ve 6 etkinliği MongoDB Atlas'a yükler
+npm run dev    # Geliştirme sunucusunu başlatır (http://localhost:3000)
+```
+
+Ayrıntılı REST sözleşmesi ve `.env` değişken açıklamaları için [backend/README.md](backend/README.md) dosyasını inceleyebilirsiniz.
+
 
 
