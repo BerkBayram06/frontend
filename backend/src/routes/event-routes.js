@@ -1,4 +1,4 @@
-// Etkinlik yönlendirmeleri: /events uç noktaları için HTTP istek eşleştirmeleri.
+// Etkinlik yönlendirmeleri: /events uç noktaları (herkese açık GET ve token korumalı yazma rotaları).
 import { Router } from "express";
 import {
   createEvent,
@@ -8,14 +8,15 @@ import {
   getUpcomingEvents,
   updateEvent,
 } from "../controllers/event-controller.js";
+import { requireAuth } from "../middleware/auth.js";
 
 const router = Router();
 
 router.get("/", getEvents);
 router.get("/upcoming", getUpcomingEvents); // /:id'den ÖNCE yer almalı
 router.get("/:id", getEventById);
-router.post("/", createEvent);
-router.patch("/:id", updateEvent);
-router.delete("/:id", deleteEvent);
+router.post("/", requireAuth, createEvent);
+router.patch("/:id", requireAuth, updateEvent);
+router.delete("/:id", requireAuth, deleteEvent);
 
 export default router;

@@ -1,4 +1,4 @@
-// Etkinlik denetleyicisi: CRUD işlemleri, yaklaşan etkinlikler, arama/filtreleme ve veri doğrulama mantığı.
+// Etkinlik denetleyicisi: CRUD işlemleri, sahiplik kontrolü, yaklaşan etkinlikler, arama/filtreleme ve veri doğrulama mantığı.
 import mongoose from "mongoose";
 import { Event } from "../models/event-model.js";
 import { todayStart } from "../utils/date.js";
@@ -8,7 +8,7 @@ function notFound(res) {
   return res.status(404).json({ error: { message: "Event not found" } });
 }
 
-const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v"];
+const KORUNAN_ALANLAR = ["_id", "createdAt", "updatedAt", "__v", "owner"];
 
 // GET /events (kategori ve metin araması filtreli, tarihe göre sıralı liste)
 export async function getEvents(req, res, next) {
@@ -59,7 +59,7 @@ export async function getEventById(req, res, next) {
 // POST /events
 export async function createEvent(req, res, next) {
   try {
-    const event = await Event.create(req.body ?? {});
+    const event = await Event.create({ ...(req.body ?? {}), owner: req.user.id });
     res.status(201).json(event);
   } catch (err) {
     if (err.name === "ValidationError" || err.name === "CastError") {

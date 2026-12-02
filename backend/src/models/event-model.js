@@ -1,8 +1,13 @@
-// Etkinlik Mongoose şeması ve modeli: Doğrulama kuralları, GG-AA-YYYY tarih getters/setters ve veri yapısını tanımlar.
+// Etkinlik Mongoose şeması ve modeli: Doğrulama kuralları, GG-AA-YYYY tarih getters/setters ve etkinlik sahibi (owner) alanını tanımlar.
 import mongoose from "mongoose";
 import { formatDate, parseDate } from "../utils/date.js";
 
 const eventSchema = new mongoose.Schema({
+  owner: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+  },
   title: {
     type: String,
     required: true,
